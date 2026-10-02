@@ -47,7 +47,7 @@ from pddl.logic.functions import (
     LesserEqualThan,
 )
 from pddl.logic.terms import Constant as Variable
-from l2p.utils.pddl_types import *
+from .pddl_types import * #from l2p.utils.pddl_types import *
 
 T = TypeVar("T")
 
@@ -258,34 +258,6 @@ def _convert_predicates(predicates: frozenset) -> List[Predicate]:
             Predicate(
                 name=p.name,
                 params=_make_params(p.terms),
-            )
-        )
-    return result
-
-
-def _convert_functions(functions: Dict) -> List[Function]:
-    """Converts pddl functions class into L2P class."""
-    result: List[Function] = []
-    for func, _return_type in functions.items():
-        result.append(
-            Function(
-                name=func.name,
-                params=_make_params(func.terms),
-            )
-        )
-    return result
-
-
-def _convert_derived_predicates(derived: frozenset) -> List[DerivedPredicate]:
-    """Converts pddl derived predicates class into L2P class."""
-    result: List[DerivedPredicate] = []
-    for dp in derived:
-        pred = dp.predicate
-        result.append(
-            DerivedPredicate(
-                name=pred.name,
-                params=_make_params(pred.terms),
-                condition=_convert_condition(dp.condition),
             )
         )
     return result
@@ -512,11 +484,3 @@ def _convert_goal_state(goal) -> GoalState:
     return GoalState(conditions=conditions)
 
 
-def _convert_metric(metric) -> Optional[Metric]:
-    """Converts pddl metric class into L2P class."""
-    if metric is None:
-        return None
-    return Metric(
-        optimization=metric.optimization,
-        expression=str(metric.expression),
-    )

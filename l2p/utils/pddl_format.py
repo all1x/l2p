@@ -13,7 +13,7 @@ Usage
 
 import re
 from typing import List
-from l2p.utils.pddl_types import *
+from .pddl_types import * #from l2p.utils.pddl_types import *
 
 
 # ---- DOMAIN ----
@@ -385,6 +385,17 @@ def format_plan(plan_list: list[str]) -> str:
 
     return "\n".join(formatted_steps)
 
+
+# ---- CUSTOM ----
+def format_plan_actions(plan_actions: list[PlanAction]) -> str:
+    """Formats plan_actions into PDDL string."""
+    #sorted_plan_actions = sorted(plan_actions, key=lambda pa: natural_sort_key(pa.name))
+    return "\n".join(
+        [
+            f"({pa.name} {' '.join([f'{param.name}' for param in pa.params])})"
+            for pa in plan_actions
+        ]
+    )
 
 # ---- HELPER FUNCTIONS ----
 def indent(string: str, level: int = 2):

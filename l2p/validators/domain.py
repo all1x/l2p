@@ -49,7 +49,7 @@ import re
 from typing import Any, Dict, List, Type, Callable, Set
 from pydantic import BaseModel
 
-from l2p.validators.base import (
+from .base import ( #from l2p.validators.base import ( 
     ValidationResult,
     SyntaxValidator,
     FunctionalRule,
@@ -59,14 +59,13 @@ from l2p.validators.base import (
     get_ordinal,
     PDDL_KEYWORDS,
 )
-from l2p.utils.pddl_types import *
+from ..utils.pddl_types import * # from l2p.utils.pddl_types import *
 
 # ---------------------------------------------------------------------------
 # GLOBAL REGISTRY & DECORATOR
 # ---------------------------------------------------------------------------
 
 DOMAIN_REGISTRY: List[FunctionalRule] = []  # master list of all default domain rules
-
 
 def domain_rule(targets: List[Type[BaseModel]]):
     """

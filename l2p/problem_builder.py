@@ -13,11 +13,11 @@ import re
 import time
 from typing import Optional, Type, TypeVar, Union
 
-from l2p.llm import BaseLLM, require_llm
-from l2p.utils.pddl_format import *
-from l2p.utils.pddl_parser import parse_xml_tags, parse_component
-from l2p.utils.pddl_prompt import DEF_PROBLEM_PROMPTS, build_ctx, safe_format
-from l2p.utils.pddl_types import DomainDetails, ProblemDetails
+from .llm import BaseLLM, require_llm
+from .utils.pddl_format import *
+from .utils.pddl_parser import parse_xml_tags, parse_component
+from .utils.pddl_prompt import DEF_PROBLEM_PROMPTS, build_ctx, safe_format
+from .utils.pddl_types import DomainDetails, ProblemDetails
 
 T = TypeVar("T", bound=BaseModel)
 

@@ -18,7 +18,7 @@ invalid data at parse time (e.g., ``Parameter`` requires ``?`` prefix,
 """
 
 from pydantic import BaseModel, Field, field_validator
-from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing import Any, ClassVar, Dict, List, Optional, Union, Set
 
 # ---------------------------------------------------------------------------
 # PDDL DOMAIN CLASSES
@@ -352,8 +352,28 @@ class DomainDetails(BaseModel):
     # standard and durative actions
     actions: List[Action] = Field(default_factory=list)
 
-
-
+class DurativeAction(BaseModel):
+    pass
+class Function(BaseModel):
+    pass
+class Event(BaseModel):
+    pass
+class Process(BaseModel):
+    pass
+class Metric(BaseModel):
+    pass
+class DerivedPredicate(BaseModel):
+    pass
+class DurativeActionConditions(BaseModel):
+    pass
+class DurativeActionEffect(BaseModel):
+    pass
+class Constraint(BaseModel):
+    pass
+class ConditionalEffect(BaseModel):
+    pass
+class TimedFact(BaseModel):
+    pass
 # ---------------------------------------------------------------------------
 # PDDL PROBLEM CLASSES
 # ---------------------------------------------------------------------------
@@ -477,3 +497,64 @@ class ProblemDetails(BaseModel):
     objects: List[PDDLObject] = Field(default_factory=list)
     initial_state: InitialState = Field(default_factory=InitialState)
     goal_state: GoalState = Field(default_factory=GoalState)
+
+# ---------------------------------------------------------------------------
+# CUSTOM CLASSES
+# ---------------------------------------------------------------------------
+
+class NLAction(BaseModel): # because buildctx for formalizing Actions only parses pydantic models
+    action_name : str
+    action_description : str
+
+class PlanAction(BaseModel):
+    """
+    Expected JSON format (example):
+    {
+        "name": "drive",
+        "params": [
+            {"name": "car", "type": "vehicle"},
+            {"name": "driver", "type": "person"}
+        ],
+        "desc": "Classical action to drive"
+    }
+    """
+    tag: ClassVar[tuple] = ("plan_actions", "plan_action")
+    name: str
+    params: List[Constant]
+    desc: Optional[str] = None
+
+class Plan(BaseModel):
+    plan_actions: List[PlanAction]
+
+
+#### REVISE! 
+class PlanActionDetails(BaseModel):
+    """
+    name: name of action
+    arguments: dict of arg position to tuple of lists: arg name(s) and arg type(s)
+    """
+    tag: ClassVar[tuple] = ("plan_actions_details", "plan_action_details")
+    name: str
+    arguments : Dict[int, tuple[Set[str],Set[str]]] = Field(default_factory=dict)
+    desc: Optional[Set[str]] = None
+
+class PlanDetails(BaseModel):
+    """
+    Root model for parsing a complete PDDL plan.
+    Expected JSON format (truncated example):
+    {
+        "name": "plan-name",
+        "plan_actions": [...],
+ 
+    }
+    """
+    tag: ClassVar[tuple] = ("plan", "result")
+    name: str
+    desc: Optional[str] = None
+    plan_pddl: Optional[str] = None  # optional raw PDDL string for whole plan
+
+    plan_actions: List[PlanAction] = Field(default_factory=list)
+    plan_actions_details : Dict[str, Dict[int, PlanActionDetails]] = Field(default_factory=dict)
+    actions: List[Action] = Field(default_factory=list)
+    types: List[PDDLType] = Field(default_factory=list)
+    constants: List[Constant] = Field(default_factory=list)

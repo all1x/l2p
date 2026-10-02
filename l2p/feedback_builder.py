@@ -11,13 +11,13 @@ import json
 import time
 from typing import Any, Dict, Optional, Tuple, Type, Union
 
-from l2p.llm import BaseLLM, require_llm
-from l2p.utils.pddl_format import *
-from l2p.utils.pddl_prompt import DEF_FB_PROMPTS, build_ctx, safe_format
-from l2p.utils.pddl_parser import parse_xml_tags, parse_component
-from l2p.domain_builder import DomainBuilder
-from l2p.problem_builder import ProblemBuilder
-from l2p.planner_builder import PlanningResult
+from .llm import BaseLLM, require_llm
+from .utils.pddl_format import *
+from .utils.pddl_prompt import DEF_FB_PROMPTS, build_ctx, safe_format
+from .utils.pddl_parser import parse_xml_tags, parse_component
+from .domain_builder import DomainBuilder
+from .problem_builder import ProblemBuilder
+from .planner_builder import PlanningResult
 
 
 class FeedbackBuilder:

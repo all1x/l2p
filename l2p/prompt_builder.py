@@ -10,8 +10,8 @@ The user does not have to use this class, but it is generally advisable for stan
 import json
 from pathlib import Path
 from typing import List, Optional, Union, Type, TypeVar
-from l2p.utils.pddl_prompt import safe_format
-from l2p.utils.pddl_format import BaseModel
+from .utils.pddl_prompt import safe_format
+from .utils.pddl_format import BaseModel
 
 __all__ = ["PromptBuilder"]
 

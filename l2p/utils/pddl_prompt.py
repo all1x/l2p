@@ -57,10 +57,12 @@ def load_default_template(folder: str, filename: str) -> str:
     Helper function that default loads template dynamically from the `l2p.templates` package.
     """
     try:
-        template_pth = importlib.resources.files("l2p.templates").joinpath(
-            folder, filename
-        )
-        return template_pth.read_text(encoding="utf-8")
+        template_pth = f"l2p/templates/{folder}/{filename}"
+        # template_pth = importlib.resources.files("l2p.templates").joinpath(
+        #     folder, filename
+        # )
+        #return template_pth.read_text(encoding="utf-8")
+        return template_pth
     except FileNotFoundError:
         return f"[ERROR] L2P template `{folder}/{filename}` not found."
 
