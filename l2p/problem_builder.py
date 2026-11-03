@@ -197,7 +197,7 @@ class ProblemBuilder:
         # check both standard and time facts lists inside initial state
         if (
             not problem_details.initial_state.facts
-            and not problem_details.initial_state.timed_facts
+            #and not problem_details.initial_state.timed_facts
         ):
             print("[WARNING]: Problem has no initial state.")
         else:
@@ -211,15 +211,15 @@ class ProblemBuilder:
             goal_str = format_goal_states(problem_details.goal_state)
             desc += f"\n\n   (:goal \n      {goal_str}\n   )"
 
-        # check constraints
-        if problem_details.constraint:
-            constraints_str = format_constraints(problem_details.constraint)
-            desc += f"\n\n   (:constraints \n{indent(string=constraints_str, level=2)}\n   )"
+        # # check constraints
+        # if problem_details.constraint:
+        #     constraints_str = format_constraints(problem_details.constraint)
+        #     desc += f"\n\n   (:constraints \n{indent(string=constraints_str, level=2)}\n   )"
 
         # check metrics
-        if problem_details.metric:
-            metric_str = format_metric(problem_details.metric)
-            desc += f"\n\n{indent(string=metric_str, level=1)}"
+        # if problem_details.metric:
+        #     metric_str = format_metric(problem_details.metric)
+        #     desc += f"\n\n{indent(string=metric_str, level=1)}"
 
         desc += "\n)"
         desc = re.sub(r"\bAND\b", "and", desc)

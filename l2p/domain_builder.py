@@ -18,7 +18,7 @@ from .llm import BaseLLM, require_llm
 from .utils.pddl_format import *
 from .utils.pddl_parser import parse_xml_tags, parse_component
 from .utils.pddl_prompt import DEF_DOMAIN_PROMPTS, build_ctx, safe_format
-from .utils.pddl_types import DomainDetails, ProblemDetails
+from .utils.pddl_types import DomainDetails, ProblemDetails, PlanDetails
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -28,6 +28,7 @@ class DomainBuilder:
         self,
         domain_details: Optional[DomainDetails] = None,
         problem_details: Optional[ProblemDetails] = None,
+        plan_details: Optional[PlanDetails] = None,
         **kwargs,
     ) -> None:
         """
@@ -35,6 +36,7 @@ class DomainBuilder:
         Args:
             domain_details (DomainDetails | None): A fully validated Domain Pydantic model.
             problem_details (ProblemDetails | None): A fully validated Problem Pydantic model.
+            plan_details (PlanDetails | None)
             **kwargs: Optional keyword arguments to initialize DomainDetails directly
                 (e.g., name="my-domain", requirements=[...], types=[...], etc.).
 
@@ -47,6 +49,7 @@ class DomainBuilder:
             self.domain_details = DomainDetails(name=domain_name, **kwargs)
 
         self.problem_details = problem_details
+        self.plan_details = plan_details
 
     # ---------------------------------------------------------------------------
     # PDDL DOMAIN GENERATE FUNCTIONS
@@ -263,28 +266,28 @@ class DomainBuilder:
         # basic structural requirements (Domain)
         if domain_details.types:
             reqs.add(":typing")
-        if domain_details.functions:
-            reqs.add(":numeric-fluents")
-        if domain_details.derived_predicates:
-            reqs.add(":derived-predicates")
-        if domain_details.durative_actions:
-            reqs.add(":durative-actions")
-        if domain_details.events or domain_details.processes:
-            reqs.add(":time")
-        if domain_details.constraint:
-            reqs.add(":constraints")
+        # if domain_details.functions:
+        #     reqs.add(":numeric-fluents")
+        # if domain_details.derived_predicates:
+        #     reqs.add(":derived-predicates")
+        # if domain_details.durative_actions:
+        #     reqs.add(":durative-actions")
+        # if domain_details.events or domain_details.processes:
+        #     reqs.add(":time")
+        # if domain_details.constraint:
+        #     reqs.add(":constraints")
 
         # basic structural requirements (Problem)
-        if problem_details:
-            if problem_details.constraint:
-                reqs.add(":constraints")
+        # if problem_details:
+        #     if problem_details.constraint:
+        #         reqs.add(":constraints")
 
-            if problem_details.initial_state.timed_facts:
-                reqs.add(":timed-initial-literals")
+            # if problem_details.initial_state.timed_facts:
+            #     reqs.add(":timed-initial-literals")
 
-            if problem_details.metric:
-                if "is-violated" in problem_details.metric.expression:
-                    reqs.add(":preferences")
+            # if problem_details.metric:
+            #     if "is-violated" in problem_details.metric.expression:
+            #         reqs.add(":preferences")
 
         # helper to recursively check conditions/effects
         _MAX_RECURSION = 100
@@ -342,7 +345,8 @@ class DomainBuilder:
 
         # combine all standard, durative, events, and processes to check their conditions
         for block in (
-            domain_details.actions + domain_details.events + domain_details.processes
+            domain_details.actions 
+            #+ domain_details.events + domain_details.processes
         ):
             # check preconditions
             for cond in block.preconditions.conditions:
@@ -352,53 +356,53 @@ class DomainBuilder:
             for cond in block.effects.add + block.effects.delete:
                 check_logical_condition(cond)
 
-            if block.effects.conditional:
-                reqs.add(":conditional-effects")
-                for ce in block.effects.conditional:
-                    for c in ce.condition:
-                        check_logical_condition(c)
+        #     if block.effects.conditional:
+        #         reqs.add(":conditional-effects")
+        #         for ce in block.effects.conditional:
+        #             for c in ce.condition:
+        #                 check_logical_condition(c)
 
-            # check numeric assignments
-            for num_eff in block.effects.numeric:
-                assignment_ops_used = True
-                check_logical_condition(num_eff)
+        #     # check numeric assignments
+        #     for num_eff in block.effects.numeric:
+        #         assignment_ops_used = True
+        #         check_logical_condition(num_eff)
 
-        # check durative actions
-        for d_act in domain_details.durative_actions:
-            # Check duration strings for inequalities (< or >)
-            for dur in d_act.duration:
-                if "<" in dur or ">" in dur:
-                    reqs.add(":durative-inequalities")
+        # # check durative actions
+        # for d_act in domain_details.durative_actions:
+        #     # Check duration strings for inequalities (< or >)
+        #     for dur in d_act.duration:
+        #         if "<" in dur or ">" in dur:
+        #             reqs.add(":durative-inequalities")
 
-            # check durative conditions
-            for cond in (
-                d_act.conditions.at_start
-                + d_act.conditions.over_all
-                + d_act.conditions.at_end
-            ):
-                check_logical_condition(cond)
+        #     # check durative conditions
+        #     for cond in (
+        #         d_act.conditions.at_start
+        #         + d_act.conditions.over_all
+        #         + d_act.conditions.at_end
+        #     ):
+        #         check_logical_condition(cond)
 
-            # check durative effects
-            if d_act.effects.at_start:
-                for cond in (
-                    d_act.effects.at_start.add
-                    + d_act.effects.at_start.delete
-                    + d_act.effects.at_start.numeric
-                ):
-                    check_logical_condition(cond)
-            if d_act.effects.at_end:
-                for cond in (
-                    d_act.effects.at_end.add
-                    + d_act.effects.at_end.delete
-                    + d_act.effects.at_end.numeric
-                ):
-                    check_logical_condition(cond)
+        #     # check durative effects
+        #     if d_act.effects.at_start:
+        #         for cond in (
+        #             d_act.effects.at_start.add
+        #             + d_act.effects.at_start.delete
+        #             + d_act.effects.at_start.numeric
+        #         ):
+        #             check_logical_condition(cond)
+        #     if d_act.effects.at_end:
+        #         for cond in (
+        #             d_act.effects.at_end.add
+        #             + d_act.effects.at_end.delete
+        #             + d_act.effects.at_end.numeric
+        #         ):
+        #             check_logical_condition(cond)
 
-            # check continuous effects (changes over time during the action)
-            if d_act.effects.continuous:
-                reqs.add(":continuous-effects")
-                for cond in d_act.effects.continuous:
-                    check_logical_condition(cond)
+        #     # check continuous effects (changes over time during the action)
+        #     if d_act.effects.continuous:
+        #         reqs.add(":continuous-effects")
+        #         for cond in d_act.effects.continuous:
+        #             check_logical_condition(cond)
 
         # check problem file
         if problem_details:
@@ -414,10 +418,10 @@ class DomainBuilder:
             reqs.discard(":universal-preconditions")
             reqs.add(":quantified-preconditions")
 
-        # handle Action Costs (Global function + numeric assignments)
-        has_global_function = any(len(f.params) == 0 for f in domain_details.functions)
-        if has_global_function and assignment_ops_used:
-            reqs.add(":action-costs")
+        # # handle Action Costs (Global function + numeric assignments)
+        # has_global_function = any(len(f.params) == 0 for f in domain_details.functions)
+        # if has_global_function and assignment_ops_used:
+        #     reqs.add(":action-costs")
 
         # handle ADL
         adl_components = {
@@ -470,24 +474,24 @@ class DomainBuilder:
             pred_str = format_predicates(domain_details.predicates)
             desc += f"\n\n   (:predicates \n{indent(string=pred_str, level=2)}\n   )"
 
-        if domain_details.functions:
-            func_str = format_functions(domain_details.functions)
-            desc += f"\n\n   (:functions \n{indent(string=func_str, level=2)}\n   )"
+        # if domain_details.functions:
+        #     func_str = format_functions(domain_details.functions)
+        #     desc += f"\n\n   (:functions \n{indent(string=func_str, level=2)}\n   )"
 
-        if domain_details.constraint:
-            constraints_str = format_constraints(domain_details.constraint)
-            desc += f"\n\n   (:constraints \n{indent(string=constraints_str, level=2)}\n   )"
+        # if domain_details.constraint:
+        #     constraints_str = format_constraints(domain_details.constraint)
+        #     desc += f"\n\n   (:constraints \n{indent(string=constraints_str, level=2)}\n   )"
 
-        if domain_details.derived_predicates:
-            dp_str = format_derived_predicates(domain_details.derived_predicates)
-            desc += f"\n\n{indent(string=dp_str, level=1)}"
+        # if domain_details.derived_predicates:
+        #     dp_str = format_derived_predicates(domain_details.derived_predicates)
+        #     desc += f"\n\n{indent(string=dp_str, level=1)}"
 
         if not any(
             [
                 domain_details.actions,
-                domain_details.durative_actions,
-                domain_details.events,
-                domain_details.processes,
+                # domain_details.durative_actions,
+                # domain_details.events,
+                # domain_details.processes,
             ]
         ):
             print(
@@ -499,17 +503,17 @@ class DomainBuilder:
                 actions_str = format_actions(domain_details.actions)
                 desc += f"\n\n{indent(string=actions_str, level=1)}"
 
-            if domain_details.durative_actions:
-                d_actions_str = format_durative_actions(domain_details.durative_actions)
-                desc += f"\n\n{indent(string=d_actions_str, level=1)}"
+            # if domain_details.durative_actions:
+            #     d_actions_str = format_durative_actions(domain_details.durative_actions)
+            #     desc += f"\n\n{indent(string=d_actions_str, level=1)}"
 
-            if domain_details.events:
-                events_str = format_events(domain_details.events)
-                desc += f"\n\n{indent(string=events_str, level=1)}"
+            # if domain_details.events:
+            #     events_str = format_events(domain_details.events)
+            #     desc += f"\n\n{indent(string=events_str, level=1)}"
 
-            if domain_details.processes:
-                processes_str = format_processes(domain_details.processes)
-                desc += f"\n\n{indent(string=processes_str, level=1)}"
+            # if domain_details.processes:
+            #     processes_str = format_processes(domain_details.processes)
+            #     desc += f"\n\n{indent(string=processes_str, level=1)}"
 
         desc += "\n)"
         # Safely lowercase PDDL connectives that LLMs sometimes emit in uppercase.

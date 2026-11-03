@@ -158,15 +158,15 @@ def format_effect_block(eff: ActionEffect) -> str:
     """Converts an ActionEffect (or dict from ConditionalEffect) into a PDDL effect string."""
     add = eff.add if hasattr(eff, "add") else eff.get("add", [])
     delete = eff.delete if hasattr(eff, "delete") else eff.get("delete", [])
-    numeric = eff.numeric if hasattr(eff, "numeric") else eff.get("numeric", [])
-    conditional = (
-        eff.conditional if hasattr(eff, "conditional") else eff.get("conditional", [])
-    )
+    #numeric = eff.numeric if hasattr(eff, "numeric") else eff.get("numeric", [])
+    #conditional = (
+    #    eff.conditional if hasattr(eff, "conditional") else eff.get("conditional", [])
+    #)
 
     parts = []
     parts.extend([format_logic(c) for c in add])
     parts.extend([f"(not {format_logic(c)})" for c in delete])
-    parts.extend([format_logic(c) for c in numeric])
+    #parts.extend([format_logic(c) for c in numeric])
 
     for c in conditional:
         cond_list = c.condition if hasattr(c, "condition") else c.get("condition", [])

@@ -131,6 +131,7 @@ CTX_MAPPING: Dict[str, tuple[str, Callable[[Any], str]]] = {
     "objects": ("objects", jsonify_components),
     "initial_state": ("initial_state", jsonify_components),
     "goal_state": ("goal_state", jsonify_components),
+    "partial_actions": ("partial_actions",jsonify_components),
 }
 
 # DEFAULT DOMAIN SYSTEM PROMPT TEMPLATES

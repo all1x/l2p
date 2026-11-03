@@ -521,7 +521,7 @@ class PlanAction(BaseModel):
     tag: ClassVar[tuple] = ("plan_actions", "plan_action")
     name: str
     params: List[Constant]
-    desc: Optional[str] = None
+    desc: str
 
 class Plan(BaseModel):
     plan_actions: List[PlanAction]
@@ -536,7 +536,14 @@ class PlanActionDetails(BaseModel):
     tag: ClassVar[tuple] = ("plan_actions_details", "plan_action_details")
     name: str
     arguments : Dict[int, tuple[Set[str],Set[str]]] = Field(default_factory=dict)
-    desc: Optional[Set[str]] = None
+    desc: Set[str]
+
+class PartialAction(BaseModel):
+    tag: ClassVar[tuple] = ("partial_actions", "partial_action")
+    name: str
+    params: List[Parameter]
+    desc: str
+
 
 class PlanDetails(BaseModel):
     """
@@ -555,6 +562,6 @@ class PlanDetails(BaseModel):
 
     plan_actions: List[PlanAction] = Field(default_factory=list)
     plan_actions_details : Dict[str, Dict[int, PlanActionDetails]] = Field(default_factory=dict)
-    actions: List[Action] = Field(default_factory=list)
+    partial_actions: List[PartialAction] = Field(default_factory=list)
     types: List[PDDLType] = Field(default_factory=list)
     constants: List[Constant] = Field(default_factory=list)

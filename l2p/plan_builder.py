@@ -225,12 +225,24 @@ class PlanBuilder:
             plan_actions_details[plan_action.name].desc.add(plan_action.desc)
             # for each parameter add it to action details, constants, types as relevant
             for param in plan_action.params:
-                constant_name : str = param.name
+
                 type_name : str = param.type
-                if param not in constants:
-                    constants.append(param)
                 if PDDLType(name = type_name, parent = 'object', desc = None) not in types:
                     types.append(PDDLType(name = type_name, parent = 'object', desc = None))
+                
+                # silly edge case deterant (weak)
+                type_names = [type_info.name for type_info in types]
+                constant = Constant(
+                    name = param.name + "_1",
+                    type = param.type,
+                    desc = param.desc,
+                    ) if param.name in type_names else param
+
+                constant_name : str = constant.name
+
+                if constant not in constants:
+                    constants.append(constant)
+                
                 # if no tuple of sets initiated for this param pos yet, create
                 if plan_action.params.index(param) not in plan_actions_details[plan_action.name].arguments:
                     plan_actions_details[plan_action.name].arguments[plan_action.params.index(param)] = ({constant_name},{type_name})
@@ -333,6 +345,15 @@ class PlanBuilder:
                 Defaults to False.
         """
         self._set_component("plan_actions", plan_actions, append=append)
+
+    def set_partial_actions(
+        self, partial_actions: list[PartialAction] | PartialAction | None, append: bool = False
+    ):
+        """
+        Sets or appends PDDL partial_actions for current specification
+        """
+        self._set_component("partial_actions", partial_actions, append=append)
+
 
     def set_types(self, types: list[PDDLType] | PDDLType | None, append: bool = False):
             """
