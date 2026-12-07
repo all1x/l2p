@@ -530,7 +530,7 @@ class ProblemValidator(SyntaxValidator):
         if domain:
             context[PDDLType] = domain.types
             context[Predicate] = domain.predicates
-            context[Function] = domain.functions
+            # context[Function] = domain.functions
 
         result = ValidationResult()
 
@@ -558,20 +558,20 @@ class ProblemValidator(SyntaxValidator):
             for w in r.warnings:
                 result.add_warning(w)
 
-        for item in problem.constraint:
-            r = self.validate_component(item, context)
-            if not r.valid:
-                for e in r.errors:
-                    result.add_error(e)
-            for w in r.warnings:
-                result.add_warning(w)
+        # for item in problem.constraint:
+        #     r = self.validate_component(item, context)
+        #     if not r.valid:
+        #         for e in r.errors:
+        #             result.add_error(e)
+        #     for w in r.warnings:
+        #         result.add_warning(w)
 
-        if problem.metric:
-            r = self.validate_component(problem.metric, context)
-            if not r.valid:
-                for e in r.errors:
-                    result.add_error(e)
-            for w in r.warnings:
-                result.add_warning(w)
+        # if problem.metric:
+        #     r = self.validate_component(problem.metric, context)
+        #     if not r.valid:
+        #         for e in r.errors:
+        #             result.add_error(e)
+        #     for w in r.warnings:
+        #         result.add_warning(w)
 
         return result

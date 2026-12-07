@@ -159,21 +159,21 @@ def format_effect_block(eff: ActionEffect) -> str:
     add = eff.add if hasattr(eff, "add") else eff.get("add", [])
     delete = eff.delete if hasattr(eff, "delete") else eff.get("delete", [])
     #numeric = eff.numeric if hasattr(eff, "numeric") else eff.get("numeric", [])
-    #conditional = (
+    # conditional = (
     #    eff.conditional if hasattr(eff, "conditional") else eff.get("conditional", [])
-    #)
+    # )
 
     parts = []
     parts.extend([format_logic(c) for c in add])
     parts.extend([f"(not {format_logic(c)})" for c in delete])
     #parts.extend([format_logic(c) for c in numeric])
 
-    for c in conditional:
-        cond_list = c.condition if hasattr(c, "condition") else c.get("condition", [])
-        eff_obj = c.effect if hasattr(c, "effect") else c.get("effect", {})
-        cond_str = format_condition_block(cond_list)
-        eff_str = format_effect_block(eff_obj)
-        parts.append(f"(when {cond_str} {eff_str})")
+    # for c in conditional:
+    #     cond_list = c.condition if hasattr(c, "condition") else c.get("condition", [])
+    #     eff_obj = c.effect if hasattr(c, "effect") else c.get("effect", {})
+    #     cond_str = format_condition_block(cond_list)
+    #     eff_str = format_effect_block(eff_obj)
+    #     parts.append(f"(when {cond_str} {eff_str})")
 
     if not parts:
         return ""
@@ -358,10 +358,10 @@ def format_initial_state(init: InitialState) -> str:
     for fact in init.facts:
         parts.append(format_logic(fact))
 
-    # format timed facts securely
-    for tf in init.timed_facts:
-        fact_str = format_logic(tf.fact)
-        parts.append(f"(at {tf.time} {fact_str})")
+    # # format timed facts securely
+    # for tf in init.timed_facts:
+    #     fact_str = format_logic(tf.fact)
+    #     parts.append(f"(at {tf.time} {fact_str})")
 
     return "\n".join(parts)
 

@@ -714,7 +714,7 @@ def check_orphaned_predicate(
     target: BaseModel, context: Dict[str, Any]
 ) -> ValidationResult:
     """Warn if a declared predicate/function is never used in any action/event/process."""
-    from l2p.validators.base import _extract_symbols as _extract
+    from l2p.l2p.validators.base import _extract_symbols as _extract
 
     result = ValidationResult()
     target_name = getattr(target, "name", None)
@@ -779,11 +779,11 @@ class DomainValidator(SyntaxValidator):
         context = {
             PDDLType: domain.types,
             Predicate: domain.predicates,
-            Function: domain.functions,
+            # Function: domain.functions,
             Action: domain.actions,
-            DurativeAction: domain.durative_actions,
-            Event: domain.events,
-            Process: domain.processes,
+            # DurativeAction: domain.durative_actions,
+            # Event: domain.events,
+            # Process: domain.processes,
         }
         result = ValidationResult()
 
@@ -798,13 +798,13 @@ class DomainValidator(SyntaxValidator):
             ("types", domain.types),
             ("constants", domain.constants),
             ("predicates", domain.predicates),
-            ("functions", domain.functions),
-            ("derived_predicates", domain.derived_predicates),
+            # ("functions", domain.functions),
+            # ("derived_predicates", domain.derived_predicates),
             ("actions", domain.actions),
-            ("durative_actions", domain.durative_actions),
-            ("events", domain.events),
-            ("processes", domain.processes),
-            ("constraint", domain.constraint),
+            # ("durative_actions", domain.durative_actions),
+            # ("events", domain.events),
+            # ("processes", domain.processes),
+            # ("constraint", domain.constraint),
             ("requirements", domain.requirements),
         ]
 

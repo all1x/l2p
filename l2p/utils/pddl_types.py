@@ -221,6 +221,38 @@ class ActionPrecondition(BaseModel):
             ],
             "desc": "Optional (str)",
         }
+        
+class ConditionalEffect(BaseModel):
+    """
+    Expected JSON format (example):
+    {
+        "condition": ["(has-payload ?r)"],
+        "effect": {
+            "add": ["(payload-delivered)"],
+            "delete": [],
+            "numeric": []
+        },
+        "desc": "If it has a payload, it is delivered"
+    }
+    """
+
+    tag: ClassVar[tuple] = ("conditional_effects", "conditional_effect")
+    condition: List[LogicalCondition]
+    effect: Dict[
+        str, List[LogicalCondition]
+    ]  # e.g., {"add": [], "delete": [], "numeric": []}
+    desc: Optional[str] = None
+
+    @classmethod
+    def _example(cls) -> dict:
+        return {
+            "condition": ["(has-rock-sample ?r)"],
+            "effect": {
+                "add": ["(carrying-heavy-load ?r)"],
+                "delete": [],
+            },
+            "desc": "Triggers when rover carries a rock sample",
+        }
 
 class ActionEffect(BaseModel):
     """
@@ -228,15 +260,6 @@ class ActionEffect(BaseModel):
     {
         "add": ["(at ?r ?to)"],
         "delete": ["(at ?r ?from)"],
-        "numeric": ["(decrease (battery-level ?r) 5.0)"],
-        "conditional": [
-            "condition": [],
-            "effect": {
-                "add": [],
-                "delete": [],
-                "numeric": []
-            }
-        ],
         "desc": "Optional description"
     }
     """
@@ -244,6 +267,7 @@ class ActionEffect(BaseModel):
     tag: ClassVar[tuple] = ("effects", "effect")
     add: List[LogicalCondition] = Field(default_factory=list)
     delete: List[LogicalCondition] = Field(default_factory=list)
+    #conditional: List[ConditionalEffect] = Field(default_factory=list)
     desc: Optional[str] = None
 
     @classmethod
@@ -270,9 +294,7 @@ class Action(BaseModel):
         },
         "effects": {
             "add": [],
-            "delete": [],
-            "numeric": [],
-            "conditional": []
+            "delete": []
         },
         "desc": "Classical action to drive"
     }
@@ -304,17 +326,15 @@ class Action(BaseModel):
             "effects": {
                 "add": ["(at ?r ?to)"],
                 "delete": ["(at ?r ?from)"],
-                "numeric": ["(decrease (battery-level ?r) 10.0)"],
-                "conditional": [
-                    {
-                        "condition": ["(has-rock-sample ?r)"],
-                        "effect": {
-                            "add": ["(carrying-heavy-load ?r)"],
-                            "delete": [],
-                            "numeric": [],
-                        },
-                    }
-                ],
+                # "conditional": [
+                #     {
+                #         "condition": ["(has-rock-sample ?r)"],
+                #         "effect": {
+                #             "add": ["(carrying-heavy-load ?r)"],
+                #             "delete": [],
+                #         },
+                #     }
+                # ],
                 "desc": "Optional (str)",
             },
             "desc": "Optional (str)",
@@ -370,10 +390,10 @@ class DurativeActionEffect(BaseModel):
     pass
 class Constraint(BaseModel):
     pass
-class ConditionalEffect(BaseModel):
-    pass
 class TimedFact(BaseModel):
     pass
+
+
 # ---------------------------------------------------------------------------
 # PDDL PROBLEM CLASSES
 # ---------------------------------------------------------------------------

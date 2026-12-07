@@ -252,6 +252,45 @@ class PlanBuilder:
             
         return plan_actions_details, constants, types
 
+    def extract_pads_from_plan_actions(
+            self, 
+            plan_actions: list[PlanAction] | PlanAction | None
+        ) -> Dict[str, PlanActionDetails]:
+        """
+        """
+        plan_actions_details = {}
+
+        if not plan_actions:
+            print(
+                    "[WARNING]: PlanDetails has no plan_actions."
+                )
+
+        #### FOR EACH ACTION IN THE GENERATED PLAN
+        for plan_action in plan_actions:
+            # add action name/desc
+            if plan_action.name not in plan_actions_details:
+                plan_actions_details[plan_action.name] = PlanActionDetails(
+                    name = plan_action.name,
+                    arguments = {},
+                    desc = set(),
+                )
+
+            # add action instance description to the set of descriptions for the action
+            plan_actions_details[plan_action.name].desc.add(plan_action.desc)
+            # for each parameter add it to action details, constants, types as relevant
+            for param in plan_action.params:
+                type_name : str = param.type
+                constant_name : str = param.name
+
+                # if no tuple of sets initiated for this param pos yet, create
+                if plan_action.params.index(param) not in plan_actions_details[plan_action.name].arguments:
+                    plan_actions_details[plan_action.name].arguments[plan_action.params.index(param)] = ({constant_name},{type_name})
+                else:
+                    plan_actions_details[plan_action.name].arguments[plan_action.params.index(param)][0].add(constant_name)
+                    plan_actions_details[plan_action.name].arguments[plan_action.params.index(param)][1].add(type_name)
+            
+        return plan_actions_details
+
     def consolidate_plan_action_descs(self, desc : Set[str]):
         pass #return general_desc
 
