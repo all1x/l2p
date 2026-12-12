@@ -529,6 +529,7 @@ class ProblemValidator(SyntaxValidator):
             context[GoalState] = [problem.goal_state]
         if domain:
             context[PDDLType] = domain.types
+            context[Constant] = domain.constants
             context[Predicate] = domain.predicates
             # context[Function] = domain.functions
 
