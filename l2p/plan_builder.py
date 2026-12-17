@@ -194,6 +194,82 @@ class PlanBuilder:
             f"Max retries ({max_retries}) exceeded for 'extract_nl({template_key})'."
         )
 
+    @require_llm
+    def extract_pddl(
+        self,
+        model: BaseLLM,
+        template_key: (str, str) = ("domain","problem"),
+        description: Optional[str] = None,
+        prompt_template: Optional[str] = None,
+        max_retries: int = 3,
+        **kwargs,
+        ) -> tuple[str, str, str]:
+        """
+        Extract a pddl domain string and pddl problem string from the LLM.
+
+        Args:
+            model: LLM instance.
+            template_key: XML tags to parse.
+            description: initial pddl strings.
+            prompt_template: Override the default prompt.
+            max_retries: Maximum retry attempts on malformed output.
+            **kwargs: Extra context (e.g. ``types=[...]``, ``predicates=[...]``).
+        Returns:
+            ``(PDDLdomain, PDDLproblem, raw_llm_output)``
+        Raises:
+            RuntimeError: If extraction fails after *max_retries* attempts.
+        """
+
+
+        prompt = safe_format(
+            template=prompt_template,
+            description=description or "",
+            context=build_ctx(**kwargs),
+        )
+
+        for attempt in range(max_retries):
+            try:
+                model.reset_tokens()
+                llm_output = model.query(prompt=prompt)
+
+                domain_blocks = parse_xml_tags(llm_output, template_key[0])
+                if not domain_blocks:
+                    raise ValueError(
+                        f"[ERROR] Missing expected <{template_key[0]}> block in LLM output."
+                    )
+                # raw_json = domain_blocks[0]
+                # raw_json = re.sub(
+                #     r"^```(?:json)?\s*", "", raw_json.strip(), flags=re.IGNORECASE
+                # )
+                # raw_json = re.sub(r"\s*```$", "", raw_json)
+                # PDDLdomain = json.loads(raw_json)
+                PDDLdomain = domain_blocks[0]
+
+                problem_blocks = parse_xml_tags(llm_output, template_key[1])
+                if not problem_blocks:
+                    raise ValueError(
+                        f"[ERROR] Missing expected <{template_key[1]}> block in LLM output."
+                    )
+                # raw_json = problem_blocks[0]
+                # raw_json = re.sub(
+                #     r"^```(?:json)?\s*", "", raw_json.strip(), flags=re.IGNORECASE
+                # )
+                # raw_json = re.sub(r"\s*```$", "", raw_json)
+                # PDDLproblem = json.loads(raw_json)
+                PDDLproblem = problem_blocks[0]
+
+                return PDDLdomain, PDDLproblem, llm_output
+
+            except Exception as e:
+                print(
+                    f"Error encountered during attempt {attempt + 1}/{max_retries}: {e}. "
+                    f"\nLLM Output:\n\n{llm_output if 'llm_output' in locals() else 'None'}\n\nRetrying..."
+                )
+                time.sleep(2)
+
+        raise RuntimeError(
+            f"Max retries ({max_retries}) exceeded for 'extract_pddl({template_key})'."
+        )
 
 
     def extract_components_from_plan_actions(
@@ -431,3 +507,5 @@ class PlanBuilder:
                     Defaults to False.
             """
             self._set_component("actions", actions, append=append)
+
+   

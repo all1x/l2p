@@ -666,20 +666,20 @@ def check_parameter_name_uniqueness(
 def check_action_has_effect(
     target: BaseModel, context: Dict[str, Any]
 ) -> ValidationResult:
-    """Warn if an action declares no effects (does nothing)."""
+    """Action declares no effects (does nothing)."""
     result = ValidationResult()
     effects = getattr(target, "effects", None)
     if effects is None:
-        result.add_warning(f"[WARNING] Action '{target.name}' has no effects block.")
+        result.add_error(f"[ERROR] Action '{target.name}' has no effects block.")
         return result
     if (
         not effects.add
         and not effects.delete
-        and not effects.numeric
-        and not effects.conditional
+        #and not effects.numeric
+        #and not effects.conditional
     ):
-        result.add_warning(
-            f"[WARNING] Action '{target.name}' has empty effects (add/delete/numeric/conditional all empty)."
+        result.add_error(
+            f"[ERROR] Action '{target.name}' has empty effects (there must be an effect of this action)."
         )
     return result
 
