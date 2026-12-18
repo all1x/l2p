@@ -103,7 +103,8 @@ def format_logic(cond: LogicalCondition) -> str:
     if "operator" in cond:
         op = cond["operator"]
         if op == "not":
-            return f"(not {format_logic(cond['condition'])})"
+            try: return f"(not {format_logic(cond['condition'])})"
+            except: return f"(not {format_logic(cond['conditions'])})"
         elif op in ["and", "or"]:
             return f"({op} {' '.join(format_logic(c) for c in cond['conditions'])})"
         elif op == "imply":
@@ -113,20 +114,20 @@ def format_logic(cond: LogicalCondition) -> str:
             cons_str = format_condition_block(cons)
             return f"(imply {ant_str} {cons_str})"
         # Support for PDDL 3 constraints
-        elif op in ["always", "sometime", "at-most-once"]:
-            return f"({op} {format_logic(cond['condition'])})"
-        elif op == "within":
-            return f"(within {cond['time']} {format_logic(cond['condition'])})"
-        elif op == "hold-after":
-            return f"(hold-after {cond['time']} {format_logic(cond['condition'])})"
-        elif op == "hold-during":
-            return f"(hold-during [{cond['time_start']} {cond['time_end']}] {format_logic(cond['condition'])})"
-        elif op == "sometime-after":
-            return f"(sometime-after {format_logic(cond['antecedent'])} {format_logic(cond['consequent'])})"
-        elif op == "sometime-before":
-            return f"(sometime-before {format_logic(cond['antecedent'])} {format_logic(cond['consequent'])})"
-        elif op == "always-within":
-            return f"(always-within {cond['time']} {format_logic(cond['antecedent'])} {format_logic(cond['consequent'])})"
+        # elif op in ["always", "sometime", "at-most-once"]:
+        #     return f"({op} {format_logic(cond['condition'])})"
+        # elif op == "within":
+        #     return f"(within {cond['time']} {format_logic(cond['condition'])})"
+        # elif op == "hold-after":
+        #     return f"(hold-after {cond['time']} {format_logic(cond['condition'])})"
+        # elif op == "hold-during":
+        #     return f"(hold-during [{cond['time_start']} {cond['time_end']}] {format_logic(cond['condition'])})"
+        # elif op == "sometime-after":
+        #     return f"(sometime-after {format_logic(cond['antecedent'])} {format_logic(cond['consequent'])})"
+        # elif op == "sometime-before":
+        #     return f"(sometime-before {format_logic(cond['antecedent'])} {format_logic(cond['consequent'])})"
+        # elif op == "always-within":
+        #     return f"(always-within {cond['time']} {format_logic(cond['antecedent'])} {format_logic(cond['consequent'])})"
         return ""
 
     if "quantifier" in cond:
