@@ -123,7 +123,7 @@ class Constant(BaseModel):
     }
     """
 
-    tag: ClassVar[tuple] = ("constants", "constant")
+    tag: ClassVar[tuple] = ("constants", "constant","CONSTANTS","CONSTANT")
     name: str
     type: str
     desc: Optional[str] = None
@@ -173,7 +173,7 @@ class Predicate(BaseModel):
     }
     """
 
-    tag: ClassVar[tuple] = ("predicates", "predicate")
+    tag: ClassVar[tuple] = ("predicates", "predicate","PREDICATES","PREDICATE")
     name: str
     params: List[Parameter]
     desc: Optional[str] = None
@@ -300,7 +300,7 @@ class Action(BaseModel):
     }
     """
 
-    tag: ClassVar[tuple] = ("actions", "action")
+    tag: ClassVar[tuple] = ("actions", "action","ACTIONS","ACTION")
     name: str
     params: List[Parameter]
     preconditions: ActionPrecondition = Field(default_factory=ActionPrecondition)
@@ -448,7 +448,7 @@ class InitialState(BaseModel):
     }
     """
 
-    tag: ClassVar[tuple] = ("initial", "initial_states", "initial_state", "init")
+    tag: ClassVar[tuple] = ("initial", "initial_states", "initial_state", "init","INIT","INITIAL_STATES","INITIAL_STATE")
     facts: List[LogicalCondition] = Field(default_factory=list)
     desc: Optional[str] = None
 
@@ -478,7 +478,7 @@ class GoalState(BaseModel):
     }
     """
 
-    tag: ClassVar[tuple] = ("goal", "goal_states", "goal_state", "goals")
+    tag: ClassVar[tuple] = ("goal", "goal_states", "goal_state", "goals","GOAL","GOAL_STATES","GOAL_STATE")
     conditions: List[LogicalCondition] = Field(default_factory=list)
     desc: Optional[str] = None
 
