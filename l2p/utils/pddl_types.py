@@ -526,9 +526,13 @@ class NLAction(BaseModel): # because buildctx for formalizing Actions only parse
     action_name : str
     action_description : str
 
-class NLDomainSummary(BaseModel): # because buildctx for formalizing Actions only parses pydantic models
+class NLDomainSummary(BaseModel): # because buildctx for formalizing components only parses pydantic models
     tag: ClassVar[tuple] = ("domain_summary", "summary")
     domain_summary : str
+
+class NLSemanticValidation(BaseModel): # because buildctx for formalizing components only parses pydantic models
+    tag: ClassVar[tuple] = ("semantic_validation", "semantic")
+    semantic_validation : str
 
 class PlanAction(BaseModel):
     """

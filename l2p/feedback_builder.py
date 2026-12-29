@@ -332,7 +332,7 @@ class FeedbackBuilder:
                 time.sleep(2)
 
         raise RuntimeError(
-            "Max retries exceeded. Failed to revise and extract components."
+            f"Max retries exceeded. Failed to revise and extract components. LLM OUTPUT:{llm_output}"
         )
 
     @require_llm
